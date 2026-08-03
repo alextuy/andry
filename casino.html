@@ -2906,6 +2906,560 @@
         opacity: 1;
         transform: translateX(-50%) translateY(0);
       }
+
+      /* =============================================
+         HOVER ANIMATIONS & ICON ANIMATIONS
+         ============================================= */
+
+      /* --- Shared keyframes --- */
+      @keyframes iconFloat {
+        0%, 100% { transform: translateY(0); }
+        50%       { transform: translateY(-3px); }
+      }
+      @keyframes iconBounce {
+        0%, 100% { transform: scale(1); }
+        40%       { transform: scale(1.22); }
+        70%       { transform: scale(0.9); }
+      }
+      @keyframes iconSpin {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
+      }
+      @keyframes iconWobble {
+        0%, 100% { transform: rotate(0deg); }
+        20%       { transform: rotate(-12deg); }
+        60%       { transform: rotate(10deg); }
+        80%       { transform: rotate(-5deg); }
+      }
+      @keyframes shimmerSlide {
+        0%   { background-position: -200% center; }
+        100% { background-position: 200% center; }
+      }
+      @keyframes glowPulseGold {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(232,184,74,0); }
+        50%       { box-shadow: 0 0 14px 3px rgba(232,184,74,0.35); }
+      }
+      @keyframes arrowSlide {
+        0%   { transform: translateX(0); }
+        50%  { transform: translateX(4px); }
+        100% { transform: translateX(0); }
+      }
+
+      /* ---- Icon buttons (topbar) ---- */
+      .icon-btn {
+        transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .icon-btn:hover {
+        transform: scale(1.12);
+        background: var(--surface-hi);
+        border-color: var(--line-hi);
+        box-shadow: 0 0 10px rgba(232,184,74,0.18);
+        color: var(--gold-2);
+      }
+      .icon-btn:hover svg {
+        animation: iconWobble 0.45s ease;
+      }
+
+      /* ---- Back button ---- */
+      .back-btn {
+        transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+      }
+      .back-btn:hover {
+        transform: scale(1.1);
+        background: var(--surface-hi);
+        border-color: rgba(232,184,74,0.4);
+        box-shadow: 0 0 10px rgba(232,184,74,0.15);
+        color: var(--gold-2);
+      }
+      .back-btn:hover svg {
+        animation: arrowSlide 0.4s ease;
+      }
+
+      /* ---- Connect / wallet button ---- */
+      .connect-btn {
+        transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+      }
+      .connect-btn:hover {
+        transform: scale(1.05);
+        filter: brightness(1.12);
+        box-shadow: 0 8px 24px rgba(232,184,74,0.38);
+      }
+      .connect-btn:hover svg {
+        animation: iconWobble 0.4s ease;
+      }
+
+      /* ---- Balance pills ---- */
+      .pill {
+        transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .pill:hover {
+        transform: scale(1.05);
+        border-color: var(--gold);
+        box-shadow: 0 0 10px rgba(232,184,74,0.22);
+      }
+
+      /* ---- Avatar button ---- */
+      .avatar-btn {
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+      .avatar-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 2px var(--gold), 0 4px 14px rgba(232,184,74,0.35);
+      }
+
+      /* ---- Promo banner ---- */
+      .promo {
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        cursor: pointer;
+      }
+      .promo:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+        border-color: rgba(232,184,74,0.4);
+      }
+      .promo-cta {
+        transition: color 0.15s ease, gap 0.15s ease;
+      }
+      .promo:hover .promo-cta {
+        color: var(--gold-2);
+      }
+      .promo:hover .promo-cta svg {
+        animation: arrowSlide 0.5s ease infinite;
+      }
+      .promo-star {
+        transition: transform 0.4s ease;
+      }
+      .promo:hover .promo-star {
+        transform: translateY(-50%) scale(1.08) rotate(12deg);
+      }
+
+      /* ---- Quick buttons (½ 2× MAX + − etc.) ---- */
+      .qbtn {
+        transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      }
+      .qbtn:hover {
+        background: var(--surface-hi);
+        border-color: rgba(232,184,74,0.45);
+        color: var(--gold-2);
+        transform: translateY(-1px);
+      }
+
+      /* ---- CTA bet button ---- */
+      .cta {
+        transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      }
+      .cta.place:hover {
+        filter: brightness(1.1);
+        box-shadow: 0 12px 32px rgba(232,184,74,0.40);
+        transform: translateY(-2px);
+      }
+      .cta.place:hover svg {
+        animation: iconFloat 0.7s ease infinite;
+      }
+      .cta.cashout:hover {
+        filter: brightness(1.12);
+        box-shadow: 0 12px 30px rgba(69,217,192,0.45);
+        transform: translateY(-2px);
+      }
+
+      /* ---- Leaderboard tabs ---- */
+      .lb-tab {
+        transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+      }
+      .lb-tab:not(.active):hover {
+        background: var(--surface-hi);
+        color: var(--text);
+        transform: scale(1.03);
+      }
+      .lb-tab.active {
+        transition: transform 0.15s ease;
+      }
+      .lb-tab.active:hover {
+        transform: scale(1.03);
+        filter: brightness(1.08);
+      }
+
+      /* ---- Segmented control buttons ---- */
+      .segmented button {
+        transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      }
+      .segmented button:not(.active):hover {
+        background: var(--surface-hi);
+        color: var(--text);
+        transform: scale(1.04);
+      }
+
+      /* ---- Case cards ---- */
+      .case-card {
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      }
+      .case-card:hover {
+        transform: scale(1.03) translateY(-4px);
+        box-shadow: 0 14px 40px rgba(0,0,0,0.55), 0 0 0 1px var(--tier);
+        border-color: var(--tier);
+      }
+      .case-card:hover .case-art .glow {
+        opacity: 0.6;
+        transform: scale(1.25);
+      }
+
+      /* ---- Shop items ---- */
+      .shop-item {
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        cursor: pointer;
+      }
+      .shop-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+        border-color: rgba(232,184,74,0.4);
+      }
+      .shop-item .ic-wrap {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .shop-item:hover .ic-wrap {
+        transform: scale(1.15);
+        box-shadow: 0 0 16px rgba(232,184,74,0.35);
+      }
+      .shop-item:hover .ic-wrap svg {
+        animation: iconBounce 0.5s ease;
+      }
+      .shop-item button {
+        transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      }
+      .shop-item button:hover {
+        background: var(--gold-dim);
+        color: var(--gold-2);
+        border: 1px solid rgba(232,184,74,0.35);
+        transform: scale(1.03);
+      }
+
+      /* ---- Mine count select buttons ---- */
+      .mine-count-select button {
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+      }
+      .mine-count-select button:not(.active):hover {
+        background: var(--surface-hi);
+        border-color: rgba(224,90,114,0.4);
+        color: var(--rose);
+        transform: scale(1.04);
+      }
+
+      /* ---- Mine cells ---- */
+      .tile-cell {
+        transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      }
+      .tile-cell:not(.safe):not(.mine):not(.dim):hover {
+        transform: scale(1.06);
+        border-color: rgba(232,184,74,0.5);
+        box-shadow: 0 0 10px rgba(232,184,74,0.2);
+        background: linear-gradient(160deg, var(--gold-dim), var(--surface));
+      }
+
+      /* ---- Topup grid buttons ---- */
+      .topup-grid button {
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      }
+      .topup-grid button:hover {
+        background: var(--surface-hi);
+        border-color: rgba(232,184,74,0.45);
+        color: var(--gold-2);
+        transform: translateY(-1px);
+      }
+
+      /* ---- Balance cards ---- */
+      .bcard {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: default;
+      }
+      .bcard:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(232,184,74,0.18);
+      }
+      .bcard .ic {
+        transition: transform 0.2s ease;
+      }
+      .bcard:hover .ic {
+        transform: scale(1.12) rotate(-6deg);
+      }
+
+      /* ---- Stat & ref boxes ---- */
+      .stat-box {
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      }
+      .stat-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+        border-color: var(--line-hi);
+      }
+      .ref-box {
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      }
+      .ref-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+        border-color: var(--line-hi);
+      }
+
+      /* ---- History rows ---- */
+      .hist-row {
+        transition: background 0.15s ease, padding-left 0.15s ease;
+        border-radius: 8px;
+        cursor: default;
+      }
+      .hist-row:hover {
+        background: var(--surface-hi);
+        padding-left: 6px;
+      }
+      .hist-ic {
+        transition: transform 0.15s ease;
+      }
+      .hist-row:hover .hist-ic {
+        transform: scale(1.15) rotate(-8deg);
+      }
+
+      /* ---- Leader rows ---- */
+      .leader-row {
+        transition: background 0.15s ease, padding-left 0.15s ease;
+        border-radius: 8px;
+        cursor: default;
+      }
+      .leader-row:hover {
+        background: var(--surface-hi);
+        padding-left: 8px;
+      }
+      .rank-badge {
+        transition: transform 0.15s ease;
+      }
+      .leader-row:hover .rank-badge {
+        transform: scale(1.15);
+      }
+
+      /* ---- Crash history chips ---- */
+      .chip {
+        transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+        cursor: default;
+      }
+      .chip:hover {
+        transform: scale(1.1) translateY(-1px);
+        border-color: var(--line-hi);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      }
+      .chip.mid:hover {
+        border-color: var(--gold);
+        box-shadow: 0 0 8px rgba(232,184,74,0.25);
+      }
+      .chip.hi:hover {
+        border-color: rgba(201,168,255,0.7);
+        box-shadow: 0 0 8px rgba(201,168,255,0.25);
+      }
+
+      /* ---- Feed rows ---- */
+      .feed-row {
+        transition: background 0.13s ease;
+        cursor: default;
+      }
+      .feed-row:hover {
+        background: var(--surface-hi);
+      }
+
+      /* ---- Dice face buttons ---- */
+      .dice-face-select button {
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+      }
+      .dice-face-select button:not(.active):hover {
+        background: var(--gold-dim);
+        border-color: rgba(232,184,74,0.4);
+        color: var(--gold-2);
+        transform: scale(1.08);
+      }
+
+      /* ---- Upgrade mult-select buttons ---- */
+      .upg-mult-select button {
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+      }
+      .upg-mult-select button:not(.active):hover {
+        background: var(--purple-dim);
+        border-color: rgba(155,107,255,0.4);
+        color: var(--purple);
+        transform: scale(1.04);
+      }
+
+      /* ---- Gift Road level buttons ---- */
+      .gr-level-select button {
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+      }
+      .gr-level-select button:not(.active):not(:disabled):hover {
+        background: var(--gem-dim);
+        border-color: rgba(69,217,192,0.4);
+        color: var(--gem);
+        transform: scale(1.06);
+      }
+
+      /* ---- Inventory cards ---- */
+      .inv-card {
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        cursor: pointer;
+      }
+      .inv-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+        border-color: var(--tier);
+      }
+      .inv-card button {
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .inv-card button:hover {
+        background: var(--gold-dim);
+        color: var(--gold-2);
+      }
+
+      /* ---- Upgrade pick cards ---- */
+      .upg-pick-card {
+        transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .upg-pick-card:hover {
+        transform: scale(1.06) translateY(-2px);
+        border-color: rgba(232,184,74,0.45);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      }
+
+      /* ---- Reel action buttons ---- */
+      .reel-actions button {
+        transition: transform 0.15s ease, filter 0.15s ease;
+      }
+      .reel-actions .keep:hover {
+        filter: brightness(1.1);
+        transform: scale(1.03);
+      }
+      .reel-actions .sell:hover {
+        border-color: var(--line-hi);
+        transform: scale(1.03);
+      }
+      .reel-close {
+        transition: color 0.14s ease, opacity 0.14s ease;
+      }
+      .reel-close:hover {
+        color: var(--text);
+        opacity: 0.8;
+      }
+
+      /* ---- Promo-form button ---- */
+      .promo-form button {
+        transition: filter 0.15s ease, transform 0.12s ease;
+      }
+      .promo-form button:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+      }
+
+      /* ---- Bottom tabbar ---- */
+      .tab {
+        transition: color 0.15s ease;
+      }
+      .tab:not(.active):hover {
+        color: var(--text-dim);
+      }
+      .tab:not(.active):hover .tab-ic svg {
+        animation: iconFloat 0.6s ease;
+      }
+      .tab.active .tab-ic svg {
+        animation: iconBounce 0.5s ease;
+        animation-iteration-count: 1;
+      }
+      .tab .tab-ic {
+        transition: background 0.15s ease, transform 0.15s ease;
+      }
+      .tab:hover .tab-ic {
+        transform: translateY(-2px);
+      }
+
+      /* ---- PVP / jackpot history cards ---- */
+      .jp-history-card {
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        cursor: default;
+      }
+      .jp-history-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+        border-color: var(--line-hi);
+      }
+
+      /* ---- PVP jackpot total pot pill ---- */
+      .jp-total {
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        cursor: default;
+      }
+      .jp-total:hover {
+        border-color: var(--gold);
+        box-shadow: 0 0 14px rgba(232,184,74,0.25);
+      }
+
+      /* ---- Coming-soon icon ---- */
+      .coming-soon .ic {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: default;
+      }
+      .coming-soon:hover .ic {
+        transform: scale(1.1);
+        box-shadow: 0 0 20px rgba(232,184,74,0.3);
+      }
+      .coming-soon:hover .ic svg {
+        animation: iconWobble 0.5s ease;
+      }
+
+      /* ---- Podium avatars ---- */
+      .podium-avatar {
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+      }
+      .podium-col:hover .podium-avatar {
+        transform: scale(1.08) translateY(-2px);
+      }
+      .podium-col.p1:hover .podium-avatar {
+        box-shadow: 0 0 0 3px var(--gold), 0 0 20px rgba(232,184,74,0.4);
+      }
+
+      /* ---- Disclaimer box ---- */
+      .disclaimer {
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .disclaimer:hover {
+        border-color: rgba(232,184,74,0.6);
+        box-shadow: 0 0 12px rgba(232,184,74,0.15);
+      }
+
+      /* ---- Contest & PVP badge ---- */
+      .online-badge {
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .online-badge:hover {
+        border-color: var(--line-hi);
+      }
+
+      /* ---- Panel cards (generic) ---- */
+      .panel {
+        transition: border-color 0.15s ease;
+      }
+      .panel:hover {
+        border-color: var(--line-hi);
+      }
+
+      /* ---- Amount input box — focus glow ---- */
+      .amount-box {
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .amount-box:focus-within {
+        border-color: rgba(232,184,74,0.55);
+        box-shadow: 0 0 0 2px rgba(232,184,74,0.12);
+      }
+
+      /* ---- Switch toggle ---- */
+      .switch {
+        transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .switch:hover {
+        box-shadow: 0 0 8px rgba(232,184,74,0.2);
+        border-color: rgba(232,184,74,0.3);
+      }
     </style>
   </head>
   <body>
@@ -5132,10 +5686,13 @@
         updateProfileStats();
       }
 
+      function tgInitData() {
+        try { return window.Telegram?.WebApp?.initData || ''; } catch { return ''; }
+      }
       async function getBalanceFromAPI() {
         try {
           const res = await fetch(`/api/payment?userId=${ME.id}`, {
-            headers: { "x-user-id": ME.id },
+            headers: { "x-user-id": ME.id, "x-telegram-init-data": tgInitData() },
           });
           const data = await res.json();
           if (data.ok) {
@@ -5290,6 +5847,7 @@
             headers: {
               "Content-Type": "application/json",
               "x-user-id": ME.id,
+              "x-telegram-init-data": tgInitData(),
             },
             body: JSON.stringify({
               action: "topup",
@@ -5367,7 +5925,7 @@
 
           const res = await fetch("/api/payment", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-telegram-init-data": tgInitData() },
             body: JSON.stringify({
               action: "withdraw",
               userId: ME.id,
@@ -5434,7 +5992,7 @@
         try {
           const res = await fetch("/api/payment", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-telegram-init-data": tgInitData() },
             body: JSON.stringify({
               action: "purchase",
               userId: ME.id,

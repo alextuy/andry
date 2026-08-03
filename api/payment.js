@@ -91,8 +91,11 @@ module.exports = async (req, res) => {
     req.query.userId || req.headers["x-user-id"] || req.body?.userId;
   const chatId = req.query.chatId || req.body?.chatId;
 
+  // Нормализуем pathname (убираем query string для сравнения)
+  const reqPath = (req.url || "").split("?")[0];
+
   // ========== ПОЛУЧИТЬ БАЛАНС ==========
-  if (req.method === "GET" && req.url === "/api/payment") {
+  if (req.method === "GET" && reqPath === "/api/payment") {
     if (!userId) {
       return res.status(400).json({ ok: false, error: "userId required" });
     }
@@ -101,7 +104,7 @@ module.exports = async (req, res) => {
   }
 
   // ========== ИСТОРИЯ ==========
-  if (req.method === "GET" && req.url === "/api/payment/history") {
+  if (req.method === "GET" && reqPath === "/api/payment/history") {
     if (!userId) {
       return res.status(400).json({ ok: false, error: "userId required" });
     }
@@ -275,7 +278,7 @@ module.exports = async (req, res) => {
   }
 
   // ========== ПОЛУЧИТЬ УСЛУГИ ==========
-  if (req.method === "GET" && req.url === "/api/payment/services") {
+  if (req.method === "GET" && reqPath === "/api/payment/services") {
     const servicesKey = "andrusho:services";
     let services = await kvGet(servicesKey);
     if (!services) {

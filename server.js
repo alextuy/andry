@@ -27,6 +27,96 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
+/* ===================== TELEGRAM initData VERIFICATION ===================== */
+/**
+ * Validates Telegram Mini App initData using HMAC-SHA256.
+ * Returns parsed user object on success, or null on failure.
+ * Spec: https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
+ */
+function verifyTelegramInitData(initDataStr) {
+  const BOT_TOKEN = process.env.BOT_TOKEN;
+  if (!BOT_TOKEN) return null; // dev mode: no token → skip
+  if (!initDataStr) return null;
+
+  const params = new URLSearchParams(initDataStr);
+  const receivedHash = params.get('hash');
+  if (!receivedHash) return null;
+
+  // Build data-check-string: sorted key=value pairs (excluding hash), joined with \n
+  const entries = [];
+  for (const [k, v] of params.entries()) {
+    if (k !== 'hash') entries.push(`${k}=${v}`);
+  }
+  entries.sort();
+  const dataCheckString = entries.join('\n');
+
+  // secret_key = HMAC-SHA256("WebAppData", BOT_TOKEN)
+  const secretKey = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+  const expectedHash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex');
+
+  if (expectedHash !== receivedHash) return null;
+
+  // Optionally check auth_date is not too old (15 min)
+  const authDate = parseInt(params.get('auth_date') || '0', 10);
+  if (authDate && Date.now() / 1000 - authDate > 900) return null;
+
+  try {
+    return JSON.parse(params.get('user') || 'null');
+  } catch {
+    return null;
+  }
+}
+
+/* ===================== API HANDLERS (Vercel-compatible) ===================== */
+const apiCrash    = require('./api/crash');
+const apiPvp      = require('./api/pvp');
+const apiContests = require('./api/contests');
+const apiPayment  = require('./api/payment');
+
+/** Parse URL query string into object */
+function parseQuery(urlStr) {
+  const idx = urlStr.indexOf('?');
+  if (idx === -1) return {};
+  return Object.fromEntries(new URLSearchParams(urlStr.slice(idx + 1)));
+}
+
+/** Read raw body as string */
+function readBody(req) {
+  return new Promise((resolve) => {
+    let data = '';
+    req.on('data', (chunk) => (data += chunk));
+    req.on('end', () => resolve(data));
+    req.on('error', () => resolve(''));
+  });
+}
+
+/** Wrap native req/res with a minimal Express-like interface */
+async function wrapReqRes(req, res) {
+  const rawBody = await readBody(req);
+  let parsedBody = {};
+  try { parsedBody = rawBody ? JSON.parse(rawBody) : {}; } catch (e) {}
+
+  req.query = parseQuery(req.url || '');
+  req.body  = parsedBody;
+
+  let _status = 200;
+  res.status = (code) => { _status = code; return res; };
+  res.json = (obj) => {
+    if (!res.headersSent) {
+      res.writeHead(_status, { 'Content-Type': 'application/json; charset=utf-8' });
+    }
+    res.end(JSON.stringify(obj));
+  };
+  // some handlers call res.status(200).end() without body
+  const _origEnd = res.end.bind(res);
+  res.end = (...args) => {
+    if (!res.headersSent) {
+      res.writeHead(_status);
+    }
+    _origEnd(...args);
+  };
+}
+
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
 
@@ -44,11 +134,85 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-/* ===================== STATIC FILE SERVER ===================== */
-const server = http.createServer((req, res) => {
-  let urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-  if (urlPath === '/') urlPath = '/index.html';
-  const filePath = path.normalize(path.join(ROOT, urlPath));
+/* ===================== STATIC FILE SERVER + API ROUTER ===================== */
+const server = http.createServer(async (req, res) => {
+  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+
+  // ---- Favicon (avoid 404 noise) ----
+  if (urlPath === '/favicon.ico') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  // ---- API routes ----
+  if (urlPath.startsWith('/api/')) {
+    await wrapReqRes(req, res);
+
+    // ---- Payment routes: require Telegram initData or dev-mode bypass ----
+    if (urlPath.startsWith('/api/payment')) {
+      const BOT_TOKEN = process.env.BOT_TOKEN;
+      const initDataStr = req.headers['x-telegram-init-data'] || req.body?.initData || '';
+
+      if (BOT_TOKEN) {
+        // Production: validate HMAC and derive identity from validated data only
+        const tgUser = verifyTelegramInitData(initDataStr);
+        if (!tgUser) {
+          res.writeHead(401, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Unauthorized: invalid or missing Telegram initData' }));
+          return;
+        }
+        // Override caller-supplied userId/chatId with server-verified values
+        const verifiedId = String(tgUser.id);
+        req.query.userId  = verifiedId;
+        if (req.body && typeof req.body === 'object') {
+          req.body.userId  = verifiedId;
+          req.body.chatId  = verifiedId; // chatId == userId in a private chat
+        }
+      } else {
+        // Dev mode: no BOT_TOKEN configured — allow but log a warning
+        console.warn('[payment] WARNING: BOT_TOKEN not set, skipping initData verification (dev mode)');
+      }
+
+      // Restrict CORS to same-origin only for payment endpoints
+      const origin = req.headers.origin;
+      if (origin) {
+        // Only allow if the request comes from the same host (no cross-origin)
+        const reqHost = req.headers.host;
+        try {
+          const originHost = new URL(origin).host;
+          if (originHost !== reqHost) {
+            res.writeHead(403, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'Forbidden: cross-origin payment requests not allowed' }));
+            return;
+          }
+        } catch {
+          res.writeHead(403, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Forbidden' }));
+          return;
+        }
+      }
+      res.setHeader('Cache-Control', 'no-store');
+    }
+
+    try {
+      if (urlPath === '/api/crash')    return await apiCrash(req, res);
+      if (urlPath === '/api/pvp')      return await apiPvp(req, res);
+      if (urlPath === '/api/contests') return await apiContests(req, res);
+      if (urlPath.startsWith('/api/payment')) return await apiPayment(req, res);
+    } catch (e) {
+      console.error('[api]', urlPath, e.message);
+      if (!res.headersSent) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: e.message }));
+      }
+    }
+    return;
+  }
+
+  // ---- Static files ----
+  let staticPath = urlPath === '/' ? '/index.html' : urlPath;
+  const filePath = path.normalize(path.join(ROOT, staticPath));
 
   if (!filePath.startsWith(ROOT)) {
     res.writeHead(403);
