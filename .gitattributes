@@ -1,0 +1,5 @@
+# Keep source files text-normalized; large binary media stays as regular files.
+*.html text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf

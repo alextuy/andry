@@ -1,0 +1,17 @@
+{
+  "name": "andrusho-casino",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ANDRUSHO Telegram Mini App casino — Crash, Mines, Dice, Plinko, PVP, Contests + Telegram Stars",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ws": "^8.21.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

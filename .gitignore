@@ -1,0 +1,10 @@
+.vercel/
+.local/
+attached_assets/
+zipFile.zip
+node_modules/
+*.log
+.DS_Store
+.env
+.env.local
+.env.*.local
