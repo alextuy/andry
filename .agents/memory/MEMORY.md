@@ -1,2 +1,0 @@
-- [Project overview](project-overview.md) — ANDRUSHO: Telegram Mini App demo casino, Node.js + WebSocket server, single casino.html file
-- [Animation work](animations.md) — all animations added in one session; crashTimer bug fix pattern

@@ -1,10 +1,29 @@
-.vercel/
-.local/
-attached_assets/
-zipFile.zip
+# Dependencies
 node_modules/
-*.log
-.DS_Store
+
+# Environment / secrets
 .env
 .env.local
 .env.*.local
+
+# Vercel
+.vercel/
+vercelignore
+
+# Replit internals
+.local/
+.cache/
+.upm/
+.agents/
+replit.nix
+.replit
+
+# Project artifacts / uploads
+attached_assets/
+zipFile.zip
+
+# OS
+.DS_Store
+
+# Logs
+*.log
