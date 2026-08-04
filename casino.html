@@ -5537,6 +5537,7 @@
           crashPoint: 1,
           roundId: 0,
           waitLeft: 0,
+          roundStartApprox: 0,
           bet: null,
           auto: false,
           feed: [],
@@ -5989,6 +5990,8 @@
       // CRASH GAME (сокращённая версия для экономии места)
       // ============================================================
 
+      const CRASH_GROWTH_RATE = 0.00016; // must match api/crash.js
+
       const canvas = document.getElementById("crashCanvas");
       const ctx = canvas.getContext("2d");
       const rocketEl = document.getElementById("crashRocket");
@@ -5997,6 +6000,13 @@
       let _rocketExploded = false;
       let lastCountdownNum = null;
       let goFlashActive = false;
+
+      /** Возвращает живой мультипликатор (60fps интерполяция между поллингами) */
+      function liveCrashMult() {
+        const c = state.crash;
+        if (c.phase !== "running" || !c.roundStartApprox) return c.lastMultiplier;
+        return Math.exp((Date.now() - c.roundStartApprox) * CRASH_GROWTH_RATE);
+      }
 
       function resizeCanvas() {
         const r = canvas.getBoundingClientRect();
@@ -6018,6 +6028,7 @@
 
       function crashRenderLoop() {
         requestAnimationFrame(crashRenderLoop);
+        updateCrashReadout(); // 60fps — плавный мультипликатор и ракета
         const rect = canvas.getBoundingClientRect();
         const w = rect.width,
           h = rect.height;
@@ -6086,7 +6097,7 @@
               triggerExplosion(cx, cy, c);
             }
           } else {
-            const m = Math.max(1, c.lastMultiplier || 1);
+            const m = Math.max(1, liveCrashMult() || 1);
             const target = 45 * Math.exp(-0.55 * (m - 1));
             _rocketAngle += (target - _rocketAngle) * 0.07;
             const now = Date.now();
@@ -6123,14 +6134,26 @@
             ctx.fill();
           });
         } else {
-          _rocketAngle = 45;
           _rocketExploded = false;
           const expEl = document.getElementById("crashExplosion");
           if (expEl && expEl.style.display !== "none") {
             expEl.style.display = "none";
             expEl.innerHTML = "";
           }
-          rocketEl.style.transform = "translate(-2000px,-2000px)";
+          const c2 = state.crash;
+          if (c2.phase === "waiting") {
+            // Ракета на стартовой позиции — в левом нижнем углу холста, с плавным покачиванием
+            _rocketAngle = 45;
+            const padX = w * 0.18;
+            const padY = h * 0.72;
+            const now = Date.now();
+            const hoverY = Math.sin(now / 700) * 3;
+            rocketEl.style.transform = `translate(${padX - 36}px, ${padY - 36 + hoverY}px) rotate(45deg)`;
+          } else {
+            // connecting / crashed без точек — прячем
+            _rocketAngle = 45;
+            rocketEl.style.transform = "translate(-2000px,-2000px)";
+          }
         }
       }
 
@@ -6192,7 +6215,7 @@
         } else if (c.phase === "running") {
           lastCountdownNum = null;
           if (!goFlashActive) {
-            multEl.textContent = fmt2(c.lastMultiplier) + "x";
+            multEl.textContent = fmt2(liveCrashMult()) + "x";
             multEl.className = "crash-mult up";
           }
           statusEl.textContent = "полёт...";
@@ -6241,8 +6264,11 @@
             btn.className = "cta place";
           }
         } else if (c.phase === "running") {
-          if (c.bet && !c.bet.cashedOut) {
-            const potential = Math.floor(c.bet.amount * c.lastMultiplier);
+          if (c.bet && c.bet.pendingCashout) {
+            btn.textContent = "Выводим…";
+            btn.className = "cta disabled";
+          } else if (c.bet && !c.bet.cashedOut) {
+            const potential = Math.floor(c.bet.amount * liveCrashMult());
             btn.textContent = `Забрать ${potential} ⭐`;
             btn.className = "cta cashout";
           } else if (c.bet && c.bet.cashedOut) {
@@ -6298,21 +6324,82 @@
 
       function doCashout() {
         const c = state.crash;
-        if (!c.bet || c.bet.cashedOut) return;
-        c.bet.cashedOut = true;
-        c.bet.cashMult = c.lastMultiplier;
-        const win = Math.floor(c.bet.amount * c.lastMultiplier);
-        state.balances.stars = (state.balances.stars || 0) + win;
-        renderBalances();
-        pushHistory(
-          "Краш — вывод " + fmt2(c.lastMultiplier) + "x",
-          win,
-          "stars",
-        );
-        renderFeed();
+        if (!c.bet || c.bet.cashedOut || c.bet.pendingCashout) return;
+
+        // Захватываем идентификаторы ставки и раунда ДО async-вызова.
+        // Если раунд сбросится или игрок поставит новую ставку пока ждём ответа,
+        // колбэки проверят, что mutate только нужный объект, а не новую ставку.
+        const betRef    = c.bet;          // ссылка на текущий объект ставки
+        const roundKey  = lastRoundKey;   // ключ текущего раунда
+        const betAmount = betRef.amount;
+        const snapMult  = liveCrashMult();
+
+        // Блокируем повторный клик
+        betRef.pendingCashout = true;
         updateCrashButton();
-        toast(`Выведено ${win} ⭐ на ${fmt2(c.lastMultiplier)}x`);
-        postCrashAction("cashout", {});
+
+        /** Зачисляем выигрыш; mutate только если ставка и раунд не сменились */
+        function settleCashout(mult) {
+          const win = Math.floor(betAmount * mult);
+          // Обновляем объект ставки только если это всё ещё та же ставка
+          if (c.bet === betRef) {
+            betRef.cashedOut    = true;
+            betRef.pendingCashout = false;
+            betRef.cashMult     = mult;
+            updateCrashButton();
+          } else {
+            // Раунд сменился — просто снимаем pending на старом объекте (нигде не отображается)
+            betRef.pendingCashout = false;
+          }
+          // Баланс и историю пишем в любом случае — выигрыш реальный
+          state.balances.stars = (state.balances.stars || 0) + win;
+          renderBalances();
+          pushHistory("Краш — вывод " + fmt2(mult) + "x", win, "stars");
+          renderFeed();
+          toast(`Выведено ${win} ⭐ на ${fmt2(mult)}x`);
+        }
+
+        /** Откатываем pending только на исходной ставке; новую ставку не трогаем */
+        function revertPending(msg) {
+          betRef.pendingCashout = false;
+          // Обновляем кнопку только если раунд не сменился
+          if (c.bet === betRef) {
+            renderFeed();
+            updateCrashButton();
+          }
+          if (msg) toast(msg);
+        }
+
+        fetch(`${API_BASE}/api/crash`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "cashout",
+            id: ME.id,
+            name: ME.name,
+            username: ME.username,
+            photo: ME.photo,
+          }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data && data.ok) {
+              // Авторитетный мультипликатор от сервера (KV-режим)
+              settleCashout(data.mult || snapMult);
+            } else if (data && data.reason === "kv_not_configured") {
+              // KV не подключён — сервер не хранит ставки, засчитываем кешаут локально
+              settleCashout(snapMult);
+            } else if (data && data.reason === "wrong_phase") {
+              // Раунд завершился раньше — ставка проиграна
+              revertPending("Не успели — раунд завершился");
+            } else {
+              revertPending("Ошибка вывода, попробуйте ещё раз");
+            }
+          })
+          .catch(() => {
+            // Сеть недоступна — откатываем, пусть попробует снова
+            revertPending("Нет соединения, повторите");
+          });
       }
 
       function renderFeed() {
@@ -6430,6 +6517,8 @@
           const newRound = msg.roundKey !== lastRoundKey;
           if (newRound) {
             lastRoundKey = msg.roundKey;
+            // Новый раунд — сбрасываем стартовое время чтобы интерполяция не унаследовала прошлый раунд
+            c.roundStartApprox = 0;
             renderHistoryStrip(msg.history);
             if (msg.phase === "waiting") resetCrashRoundLocal();
           }
@@ -6459,6 +6548,11 @@
           } else if (msg.phase === "running") {
             if (lastPhase !== "running") c.points = [];
             if (lastPhase === "waiting") triggerGoFlash();
+            // Инициализируем roundStartApprox при любом вхождении в running (свежий клиент,
+            // фоновое возобновление, первый polling во время активного раунда)
+            if (!c.roundStartApprox) {
+              c.roundStartApprox = Date.now() - Math.log(Math.max(1, msg.multiplier)) / CRASH_GROWTH_RATE;
+            }
             c.phase = "running";
             c.lastMultiplier = msg.multiplier;
             c.points.push({ t: c.points.length * 0.3, m: msg.multiplier });
@@ -6483,7 +6577,6 @@
           LEADERS = msg.leaderboard || [];
           renderLeaders();
           renderFeed();
-          updateCrashReadout();
           updateCrashButton();
         } catch (e) {
           pollFailStreak++;
