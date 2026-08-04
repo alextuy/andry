@@ -79,186 +79,6 @@
         display: block;
       }
       /* ================= SPLASH SCREEN ================= */
-      /* ── SPLASH SCREEN ── */
-      #splash {
-        position: fixed;
-        inset: 0;
-        z-index: 200;
-        background: #050403;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0;
-        overflow: hidden;
-        transition: opacity 0.5s ease, visibility 0.5s ease;
-      }
-      #splash::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background:
-          radial-gradient(ellipse 130% 55% at 50% -5%, rgba(201,162,39,.18) 0%, transparent 55%),
-          radial-gradient(ellipse 80% 45% at 20% 110%, rgba(110,31,42,.18) 0%, transparent 55%),
-          radial-gradient(ellipse 80% 45% at 80% 110%, rgba(201,162,39,.10) 0%, transparent 55%);
-        pointer-events: none;
-      }
-      #splash.hidden {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-      }
-      .splash-bg-glow {
-        position: absolute;
-        width: 380px; height: 380px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(201,162,39,.13) 0%, transparent 68%);
-        filter: blur(22px);
-        animation: splashBgPulse 4s ease-in-out infinite;
-        pointer-events: none;
-      }
-      @keyframes splashBgPulse {
-        0%,100%{ transform:scale(1); opacity:.7; }
-        50%{ transform:scale(1.12); opacity:1; }
-      }
-      .splash-cat-wrap {
-        position: relative;
-        width: 190px; height: 190px;
-        z-index: 2;
-        animation: splashCatIn 0.9s cubic-bezier(.16,.9,.3,1) .1s both;
-      }
-      @keyframes splashCatIn {
-        from{ opacity:0; transform:scale(.78) translateY(18px); }
-        to{   opacity:1; transform:scale(1)   translateY(0); }
-      }
-      .splash-ring-spin {
-        position: absolute; inset: -18px;
-        border-radius: 50%;
-        border: 1px dashed rgba(201,162,39,.25);
-        animation: splashRingSpin 28s linear infinite;
-      }
-      @keyframes splashRingSpin { to{ transform:rotate(360deg); } }
-      .splash-ring-static {
-        position: absolute; inset: -7px;
-        border-radius: 50%;
-        border: 1px solid rgba(201,162,39,.38);
-        box-shadow: 0 0 16px rgba(201,162,39,.12);
-      }
-      .splash-cat-glow {
-        position: absolute; inset: -36px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(201,162,39,.30) 0%, transparent 65%);
-        filter: blur(6px);
-        animation: splashCatGlow 3.5s ease-in-out infinite;
-        pointer-events: none;
-      }
-      @keyframes splashCatGlow {
-        0%,100%{ opacity:.5; transform:scale(1); }
-        50%{ opacity:1; transform:scale(1.1); }
-      }
-      .splash-orbit {
-        position: absolute; inset: -26px;
-        border-radius: 50%;
-        animation: splashOrbitSpin 6s linear infinite;
-        pointer-events: none;
-      }
-      @keyframes splashOrbitSpin { to{ transform:rotate(360deg); } }
-      .splash-orbit-dot {
-        position: absolute;
-        width: 5px; height: 5px; border-radius: 50%;
-        background: #c9a227;
-        box-shadow: 0 0 7px rgba(201,162,39,.9);
-        top: 50%; left: -2.5px;
-        transform: translateY(-50%);
-      }
-      .splash-orbit-dot:nth-child(2){ top:-2.5px; left:50%; transform:translateX(-50%); }
-      .splash-orbit-dot:nth-child(3){ top:50%; right:-2.5px; left:auto; transform:translateY(-50%); }
-      .splash-orbit-dot:nth-child(4){ bottom:-2.5px; top:auto; left:50%; transform:translateX(-50%); }
-      .splash-cat-frame {
-        position: absolute; inset: 0;
-        border-radius: 50%;
-        overflow: hidden;
-        border: 2px solid rgba(201,162,39,.6);
-        box-shadow:
-          0 0 0 5px rgba(5,4,3,.95),
-          0 0 0 6px rgba(201,162,39,.22),
-          0 18px 44px rgba(0,0,0,.7),
-          inset 0 0 26px rgba(0,0,0,.4);
-        background: radial-gradient(circle at 35% 30%, #241a0c, #0b0806 75%);
-      }
-      .splash-cat-frame video {
-        position: absolute; inset: 0;
-        width: 100%; height: 100%;
-        object-fit: cover;
-      }
-      .splash-title {
-        position: relative; z-index: 2;
-        margin-top: 28px;
-        font-family: "Cinzel", "Sora", sans-serif;
-        font-weight: 700;
-        font-size: 38px;
-        letter-spacing: 11px;
-        color: #f7e6b8;
-        text-shadow: 0 0 36px rgba(201,162,39,.5), 0 2px 0 rgba(0,0,0,.6);
-        -webkit-text-fill-color: #f7e6b8;
-        background: none;
-        -webkit-background-clip: unset;
-        background-clip: unset;
-        animation: splashFadeUp 0.7s 0.7s ease both;
-      }
-      .splash-loader-wrap {
-        position: relative; z-index: 2;
-        margin-top: 28px;
-        width: 150px;
-        animation: splashFadeUp 0.6s 0.9s ease both;
-      }
-      .splash-loader-track {
-        width: 100%; height: 2px;
-        background: rgba(201,162,39,.14);
-        border-radius: 2px;
-        overflow: hidden;
-      }
-      .splash-loader-fill {
-        height: 100%;
-        border-radius: 2px;
-        width: 0%;
-        background: linear-gradient(90deg, rgba(201,162,39,.4), #eecf7b, rgba(201,162,39,.4));
-        background-size: 200% 100%;
-        animation:
-          splashBarSlide 3.2s cubic-bezier(.4,0,.2,1) 1.1s forwards,
-          splashBarShine 1.1s linear 1.1s infinite;
-      }
-      @keyframes splashBarSlide {
-        0%{   width:0%;   }
-        60%{  width:75%;  }
-        100%{ width:100%; }
-      }
-      @keyframes splashBarShine {
-        0%{   background-position:200% 0; }
-        100%{ background-position:-200% 0; }
-      }
-      .splash-dots {
-        display: flex;
-        gap: 6px;
-        margin-top: 12px;
-      }
-      .splash-dot {
-        width: 5px; height: 5px;
-        border-radius: 50%;
-        background: rgba(201,162,39,.4);
-        animation: splashDotPulse 1.2s ease-in-out infinite;
-      }
-      .splash-dot:nth-child(2){ animation-delay: .2s; }
-      .splash-dot:nth-child(3){ animation-delay: .4s; }
-      @keyframes splashFadeUp {
-        from{ opacity:0; transform:translateY(11px); }
-        to{   opacity:1; transform:translateY(0); }
-      }
-      @keyframes splashDotPulse {
-        0%,100%{ opacity:.3; transform:scale(1); }
-        50%{ opacity:1; transform:scale(1.5); background:rgba(201,162,39,.9); }
-      }
-
       .app {
         width: 100%;
         max-width: 480px;
@@ -3550,36 +3370,7 @@
     </style>
   </head>
   <body>
-    <div id="splash">
-      <div class="splash-bg-glow"></div>
-      <div class="splash-cat-wrap">
-        <div class="splash-ring-spin"></div>
-        <div class="splash-ring-static"></div>
-        <div class="splash-cat-glow"></div>
-        <div class="splash-orbit">
-          <div class="splash-orbit-dot"></div>
-          <div class="splash-orbit-dot"></div>
-          <div class="splash-orbit-dot"></div>
-          <div class="splash-orbit-dot"></div>
-        </div>
-        <div class="splash-cat-frame">
-          <video autoplay muted loop playsinline webkit-playsinline>
-            <source src="images/andrusho.mp4" type="video/mp4">
-          </video>
-        </div>
-      </div>
-      <div class="splash-title">ANDRUSHO</div>
-      <div class="splash-loader-wrap">
-        <div class="splash-loader-track">
-          <div class="splash-loader-fill"></div>
-        </div>
-        <div class="splash-dots">
-          <div class="splash-dot"></div>
-          <div class="splash-dot"></div>
-          <div class="splash-dot"></div>
-        </div>
-      </div>
-    </div>
+
     <div class="app">
       <!-- ===================== TOPBAR ===================== -->
       <header class="topbar">
@@ -8617,20 +8408,6 @@
       // S P L A S H
       // ============================================================
 
-      function hideSplash() {
-        const splash = document.getElementById("splash");
-        if (splash) {
-          splash.classList.add("hidden");
-        }
-      }
-      let splashHidden = false;
-      function triggerSplashHide() {
-        if (splashHidden) return;
-        splashHidden = true;
-        setTimeout(hideSplash, 200);
-      }
-      setTimeout(triggerSplashHide, 4500);
-
       // ============================================================
       // I N I T
       // ============================================================
@@ -8648,7 +8425,6 @@
         updateDiceSummary();
         updateProfileStats();
         renderServices();
-        triggerSplashHide();
       });
 
       setInterval(refreshBalance, 30000);
