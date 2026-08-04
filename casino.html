@@ -6008,6 +6008,9 @@
       let _lastMultText = '', _lastMultClass = '', _lastStatusText = '', _lastTimerText = '';
       // Кэш размеров холста (обновляем только по resize)
       let _cw = 0, _ch = 0;
+      // Кэш градиентов — пересоздаём только при resize или смене фазы
+      let _gradRunStroke = null, _gradCrashStroke = null, _gradFill = null, _gradW = 0, _gradH = 0;
+      let _lastGradPhase = null;
       const CLOCK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>`;
 
       /** Возвращает живой мультипликатор (60fps интерполяция между поллингами) */
@@ -6078,39 +6081,38 @@
           const xOf   = (t) => 14 + (t / maxT) * (w - 28);
           const yOf   = (m) => h - 16 - (Math.log(m) / Math.log(maxM)) * (h * 0.82);
 
+          // Пересоздаём градиенты только при resize или смене фазы — не каждый кадр
+          if (_gradW !== w || _gradH !== h || _lastGradPhase !== c.phase) {
+            _gradW = w; _gradH = h; _lastGradPhase = c.phase;
+            _gradRunStroke = ctx.createLinearGradient(0, h, w, 0);
+            _gradRunStroke.addColorStop(0, "#45d9c0");
+            _gradRunStroke.addColorStop(1, "#e8b84a");
+            _gradCrashStroke = ctx.createLinearGradient(0, h, w, 0);
+            _gradCrashStroke.addColorStop(0, "#e05a72");
+            _gradCrashStroke.addColorStop(1, "#ff8fa3");
+            _gradFill = ctx.createLinearGradient(0, 0, 0, h);
+            _gradFill.addColorStop(0, "rgba(232,184,74,.28)");
+            _gradFill.addColorStop(1, "rgba(232,184,74,.02)");
+          }
+
           ctx.beginPath();
           c.points.forEach((p, i) => {
             const x = xOf(p.t), y = yOf(p.m);
             i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
           });
 
-          const strokeGrad = ctx.createLinearGradient(0, h, w, 0);
-          if (c.phase === "crashed") {
-            strokeGrad.addColorStop(0, "#e05a72");
-            strokeGrad.addColorStop(1, "#ff8fa3");
-          } else {
-            strokeGrad.addColorStop(0, "#45d9c0");
-            strokeGrad.addColorStop(1, "#e8b84a");
-          }
-          ctx.strokeStyle = strokeGrad;
+          ctx.strokeStyle = c.phase === "crashed" ? _gradCrashStroke : _gradRunStroke;
           ctx.lineWidth = 3;
           ctx.lineJoin = "round";
           ctx.lineCap = "round";
-          ctx.shadowBlur = 14;
-          ctx.shadowColor = c.phase === "crashed"
-            ? "rgba(224,90,114,.55)"
-            : "rgba(232,184,74,.45)";
+          // shadowBlur убран из горячего пути (60fps) — слишком дорогая операция на canvas
           ctx.stroke();
-          ctx.shadowBlur = 0;
 
           const lastX = xOf(last.t), lastY = yOf(last.m);
           ctx.lineTo(lastX, h);
           ctx.lineTo(xOf(first.t), h);
           ctx.closePath();
-          const fillGrad = ctx.createLinearGradient(0, 0, 0, h);
-          fillGrad.addColorStop(0, "rgba(232,184,74,.28)");
-          fillGrad.addColorStop(1, "rgba(232,184,74,.02)");
-          ctx.fillStyle = fillGrad;
+          ctx.fillStyle = _gradFill;
           ctx.fill();
         }
 

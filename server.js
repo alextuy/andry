@@ -154,8 +154,9 @@ const server = http.createServer(async (req, res) => {
       const BOT_TOKEN = process.env.BOT_TOKEN;
       const initDataStr = req.headers['x-telegram-init-data'] || req.body?.initData || '';
 
-      if (BOT_TOKEN) {
-        // Production: validate HMAC and derive identity from validated data only
+      if (BOT_TOKEN && req.method !== 'GET') {
+        // Require Telegram auth only for state-modifying POST requests.
+        // GET requests (balance, services, history) are read-only and allowed through.
         const tgUser = verifyTelegramInitData(initDataStr);
         if (!tgUser) {
           res.writeHead(401, { 'Content-Type': 'application/json' });
@@ -169,7 +170,7 @@ const server = http.createServer(async (req, res) => {
           req.body.userId  = verifiedId;
           req.body.chatId  = verifiedId; // chatId == userId in a private chat
         }
-      } else {
+      } else if (!BOT_TOKEN) {
         // Dev mode: no BOT_TOKEN configured — allow but log a warning
         console.warn('[payment] WARNING: BOT_TOKEN not set, skipping initData verification (dev mode)');
       }
