@@ -129,6 +129,78 @@
       .app.ready .game-grid .tile:nth-child(8)  { transition-delay: 0.67s; }
       .app.ready .game-grid .tile:nth-child(9)  { transition-delay: 0.73s; }
 
+      /* ====== TILE LIVE ANIMATIONS ====== */
+      @keyframes tileRocketBob {
+        0%,100% { transform: rotate(38deg) translateY(0); }
+        50%     { transform: rotate(38deg) translateY(-7px); }
+      }
+      @keyframes tileGemSpin {
+        0%,100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+        40%     { transform: scale(1.12) rotate(-10deg); filter: brightness(1.4); }
+        70%     { transform: scale(1.06) rotate(7deg); filter: brightness(1.2); }
+      }
+      @keyframes tileCaseLidPop {
+        0%,55%,100% { transform: rotate(0deg); }
+        20%,40%     { transform: rotate(-32deg); }
+      }
+      @keyframes tileCaseBurst {
+        0%,55%,100% { opacity: 0; transform: translateX(-50%) scale(0.6); }
+        20%,40%     { opacity: 0.85; transform: translateX(-50%) scale(1.3); }
+      }
+      @keyframes tileArrowPop {
+        0%,100% { transform: translateY(0); }
+        40%     { transform: translateY(-10px); }
+        60%     { transform: translateY(-6px); }
+      }
+      @keyframes tileDiceSpin {
+        0%,15%,100% { transform: rotate(0deg) scale(1); }
+        30%         { transform: rotate(-22deg) scale(1.06); }
+        50%         { transform: rotate(28deg) scale(1.11); }
+        70%         { transform: rotate(-14deg) scale(1.04); }
+        85%         { transform: rotate(7deg); }
+      }
+      @keyframes tileSwordsShake {
+        0%,100% { transform: scale(1) rotate(0deg); }
+        20%     { transform: scale(1.09) rotate(-5deg); }
+        40%     { transform: scale(1.15) rotate(6deg); }
+        60%     { transform: scale(1.07) rotate(-3deg); }
+        80%     { transform: scale(1.03) rotate(2deg); }
+      }
+      @keyframes tilePvpSpark {
+        0%,60%,100% { opacity: 0; transform: scale(0) rotate(0deg); }
+        30%,50%     { opacity: 1; transform: scale(1.3) rotate(45deg); }
+      }
+      @keyframes tileBallDrop {
+        0%          { transform: translate(0px, -6px); opacity: 0; }
+        6%          { opacity: 1; }
+        22%         { transform: translate(-10px, 13px); }
+        44%         { transform: translate(9px, 28px); }
+        66%         { transform: translate(-7px, 43px); }
+        88%,100%    { transform: translate(6px, 56px); opacity: 0; }
+      }
+      @keyframes tileGiftBob {
+        0%,100% { transform: translateY(0) rotate(0deg); }
+        35%     { transform: translateY(-9px) rotate(4deg); }
+        65%     { transform: translateY(-5px) rotate(-2deg); }
+      }
+      @keyframes tileTicketWiggle {
+        0%,100% { transform: rotate(0deg) scale(1); }
+        25%     { transform: rotate(9deg) scale(1.09); }
+        75%     { transform: rotate(-7deg) scale(1.05); }
+      }
+
+      .tile.crash .tile-rocket-wrap { animation: tileRocketBob 2.2s ease-in-out infinite; }
+      .tile.mines .tile-illustration svg { animation: tileGemSpin 3s ease-in-out infinite; }
+      .tile.cases .case-lid-g { animation: tileCaseLidPop 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+      .tile.cases .case-burst { animation: tileCaseBurst 3.2s ease-in-out infinite; }
+      .tile.upgrade .tile-illustration svg { animation: tileArrowPop 1.9s ease-in-out infinite; }
+      .tile.dice .tile-illustration svg { animation: tileDiceSpin 2.6s ease-in-out infinite; }
+      .tile.pvp .tile-illustration svg { animation: tileSwordsShake 2.2s ease-in-out infinite; }
+      .tile.pvp .pvp-spark { animation: tilePvpSpark 2.2s ease-in-out infinite; }
+      .tile.plinko .plinko-anim-ball { animation: tileBallDrop 2s ease-in infinite; }
+      .tile.giftroad .tile-illustration svg { animation: tileGiftBob 2.5s ease-in-out infinite; }
+      .tile.contests .tile-illustration svg { animation: tileTicketWiggle 2.3s ease-in-out infinite; }
+
       /* ================= TOPBAR ================= */
       .topbar {
         display: flex;
@@ -3537,7 +3609,7 @@
                   filter: blur(2px);
                 "
               ></div>
-              <div style="width: 54px; height: 54px; transform: rotate(38deg)">
+              <div class="tile-rocket-wrap" style="width: 54px; height: 54px; transform: rotate(38deg)">
                 <svg
                   viewBox="0 0 48 48"
                   style="width: 100%; height: 100%; overflow: visible"
@@ -3719,32 +3791,23 @@
 
           <div class="tile cases" onclick="goto('cases')">
             <div class="tile-illustration">
-              <svg viewBox="0 0 64 64" fill="none">
-                <rect
-                  x="10"
-                  y="26"
-                  width="44"
-                  height="28"
-                  rx="4"
-                  fill="#fff"
-                  opacity=".95"
-                />
-                <rect
-                  x="8"
-                  y="18"
-                  width="48"
-                  height="11"
-                  rx="2.5"
-                  fill="#fff"
-                  opacity=".85"
-                />
-                <path
-                  d="M32 18V54M32 18c-4-8-14-7.5-14-2.5s6 4 14 2.5zm0 0c4-8 14-7.5 14-2.5s-6 4-14 2.5z"
-                  fill="none"
-                  stroke="#7a4fb8"
-                  stroke-width="2"
-                  stroke-linejoin="round"
-                />
+              <!-- golden burst that appears when lid opens -->
+              <div class="case-burst" style="position:absolute;top:14px;left:50%;width:56px;height:36px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,80,0.95) 0%,rgba(255,160,30,0.7) 40%,transparent 70%);filter:blur(5px);transform:translateX(-50%) scale(0.6);opacity:0;pointer-events:none;"></div>
+              <svg viewBox="0 0 64 64" fill="none" width="64" height="64">
+                <!-- box body -->
+                <rect x="11" y="29" width="42" height="24" rx="3" fill="#fff" opacity=".95"/>
+                <path d="M32 29v24" stroke="#7a4fb8" stroke-width="1.6" opacity=".45"/>
+                <path d="M11 36h42" stroke="#7a4fb8" stroke-width="1.2" opacity=".3"/>
+                <!-- ribbon bow on body -->
+                <path d="M32 29v3" stroke="#a06de0" stroke-width="2" stroke-linecap="round"/>
+                <!-- lid (animated) -->
+                <g class="case-lid-g">
+                  <rect x="9" y="19" width="46" height="12" rx="2.5" fill="#fff" opacity=".9"/>
+                  <!-- bow / ribbon on lid -->
+                  <path d="M32 19c-4-7-13-6-11-1s7 4 11 1zm0 0c4-7 13-6 11-1s-7 4-11 1z" fill="#c9a6ff" opacity=".95"/>
+                  <path d="M32 19v12" stroke="#a06de0" stroke-width="1.8"/>
+                  <path d="M9 25h46" stroke="#a06de0" stroke-width="1.2" opacity=".4"/>
+                </g>
               </svg>
             </div>
             <div class="tile-scrim"></div>
@@ -3818,6 +3881,11 @@
                   stroke-linecap="round"
                 />
                 <circle cx="32" cy="32" r="6" fill="#fff" opacity=".95" />
+                <!-- clash spark (animated) -->
+                <g class="pvp-spark">
+                  <circle cx="32" cy="32" r="8" fill="rgba(255,220,80,0.7)" />
+                  <path d="M32 24l2 6h6l-5 4 2 6-5-4-5 4 2-6-5-4h6z" fill="#ffe040" />
+                </g>
                 <path
                   d="M20 46l6-6M44 46l-6-6"
                   stroke="#fff"
@@ -3833,17 +3901,20 @@
 
           <div class="tile plinko" onclick="goto('plinko')">
             <div class="tile-illustration">
+              <!-- animated falling ball -->
+              <div class="plinko-anim-ball" style="position:absolute;top:4px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0%,#ffc840 55%,#e87010 100%);box-shadow:0 0 8px rgba(255,200,60,0.8);z-index:3;"></div>
               <svg viewBox="0 0 64 64" fill="none">
-                <circle cx="32" cy="14" r="4" fill="#fff" />
-                <circle cx="24" cy="26" r="3" fill="#fff" opacity=".85" />
-                <circle cx="40" cy="26" r="3" fill="#fff" opacity=".85" />
-                <circle cx="16" cy="38" r="3" fill="#fff" opacity=".7" />
-                <circle cx="32" cy="38" r="3" fill="#fff" opacity=".7" />
-                <circle cx="48" cy="38" r="3" fill="#fff" opacity=".7" />
-                <circle cx="10" cy="50" r="2.6" fill="#fff" opacity=".55" />
-                <circle cx="24" cy="50" r="2.6" fill="#fff" opacity=".55" />
-                <circle cx="40" cy="50" r="2.6" fill="#fff" opacity=".55" />
-                <circle cx="54" cy="50" r="2.6" fill="#fff" opacity=".55" />
+                <!-- pegs -->
+                <circle cx="32" cy="14" r="3.5" fill="#fff" opacity=".25" />
+                <circle cx="24" cy="26" r="3" fill="#fff" opacity=".7" />
+                <circle cx="40" cy="26" r="3" fill="#fff" opacity=".7" />
+                <circle cx="16" cy="38" r="3" fill="#fff" opacity=".6" />
+                <circle cx="32" cy="38" r="3" fill="#fff" opacity=".6" />
+                <circle cx="48" cy="38" r="3" fill="#fff" opacity=".6" />
+                <circle cx="10" cy="50" r="2.6" fill="#fff" opacity=".45" />
+                <circle cx="24" cy="50" r="2.6" fill="#fff" opacity=".45" />
+                <circle cx="40" cy="50" r="2.6" fill="#fff" opacity=".45" />
+                <circle cx="54" cy="50" r="2.6" fill="#fff" opacity=".45" />
               </svg>
             </div>
             <div class="tile-scrim"></div>
@@ -5436,6 +5507,10 @@
       try {
         Telegram.WebApp.ready();
         Telegram.WebApp.expand();
+        // Prevent Telegram from intercepting vertical swipes (fixes profile scroll bug)
+        if (typeof Telegram.WebApp.disableVerticalSwipes === 'function') {
+          Telegram.WebApp.disableVerticalSwipes();
+        }
       } catch (e) {}
 
       const API_BASE = "";
