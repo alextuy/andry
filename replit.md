@@ -33,13 +33,14 @@ images/          — медиафайлы
 
 ## Переменные окружения
 
-| Переменная     | Где            | Зачем                              |
-|----------------|----------------|------------------------------------|
-| `BOT_TOKEN`    | `.env` + Replit Secrets | Бот, webhook, Stars-платежи |
-| `CRASH_SECRET` | `.env` + Replit Secrets | Seed для Crash / PVP / Contests |
-| `PORT`         | Replit env (shared) | Порт сервера (5000)          |
+| Переменная     | Зачем                              |
+|----------------|------------------------------------|
+| `BOT_TOKEN`    | Бот, webhook, Stars-платежи |
+| `CRASH_SECRET` | Seed для Crash / PVP / Contests |
+| `PORT`         | Порт сервера (по умолчанию 3000) |
+| `APP_URL`      | Публичный домен для webhook бота |
 
-KV (Vercel KV / Upstash) — опционально; без него PVP и конкурсы между игроками недоступны, Краш работает через WebSocket.
+KV (Upstash Redis) — опционально; без него PVP и конкурсы между игроками недоступны, Краш работает через WebSocket.
 
 ## User preferences
 

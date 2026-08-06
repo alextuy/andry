@@ -106,7 +106,7 @@ module.exports = async (req, res) => {
       `👋 Привет, <b>${firstName}</b>!\n\n` +
         `Добро пожаловать в <b>ANDRUSHO</b> — казино с Telegram Stars!\n\n` +
         `💰 Твой баланс: <b>${balance.stars}</b> ⭐\n\n` +
-        `🎮 <a href="https://${process.env.VERCEL_URL || "andrusho.vercel.app"}">Открыть мини-приложение</a>\n` +
+        `🎮 <a href="https://${process.env.APP_URL || "andrusho.app"}">Открыть мини-приложение</a>\n` +
         `💳 Пополнить: /topup\n` +
         `📊 Баланс: /balance`,
     );
@@ -218,7 +218,7 @@ module.exports = async (req, res) => {
       chatId,
       `✅ <b>Пополнение успешно!</b>\n\n` +
         `⭐ Получено: <b>${amount}</b>\n\n` +
-        `🎮 <a href="https://${process.env.VERCEL_URL || "andrusho.vercel.app"}">Играть в мини-приложении</a>`,
+        `🎮 <a href="https://${process.env.APP_URL || "andrusho.app"}">Играть в мини-приложении</a>`,
     );
 
     return res.status(200).json({ ok: true });

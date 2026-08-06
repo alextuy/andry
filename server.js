@@ -67,7 +67,7 @@ function verifyTelegramInitData(initDataStr) {
   }
 }
 
-/* ===================== API HANDLERS (Vercel-compatible) ===================== */
+/* ===================== API HANDLERS ===================== */
 const apiCrash    = require('./api/crash');
 const apiPvp      = require('./api/pvp');
 const apiContests = require('./api/contests');

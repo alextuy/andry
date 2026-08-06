@@ -6,11 +6,9 @@
  * stake; when the window closes, one entrant wins the whole pot (minus a
  * small rake), weighted fairly by how much they put in.
  *
- * Round timing (waiting → spinning → resolved) is fixed-length, so — just
- * like /api/crash — it's computed purely from wall-clock time, no storage
- * needed for that part. What genuinely needs Vercel KV is the list of who
- * actually joined this round, since that's real shared state between
- * different people.
+ * Round timing (waiting → spinning → resolved) вычисляется из системного
+ * времени без хранилища. Список участников раунда требует KV-хранилища
+ * (Upstash Redis — KV_REST_API_URL / KV_REST_API_TOKEN).
  *
  * The winner is NOT written to storage — it's derived deterministically
  * from the (stable, no-longer-changing) entries list + a secret-seeded
@@ -54,7 +52,7 @@ function pickWinner(entries, roundKey) {
   return sorted[sorted.length - 1];
 }
 
-/* ===================== Vercel KV (REST) ===================== */
+/* ===================== KV-хранилище (REST) ===================== */
 const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const kvEnabled = !!(KV_URL && KV_TOKEN);

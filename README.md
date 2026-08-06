@@ -2,30 +2,29 @@
 
 Казино-мини-приложение для Telegram: общие столы, Telegram Stars, кейсы и несколько игр.
 
-
 ## Переменные окружения
 
-Файл `.env` (уже в проекте, в git не попадает):
+Файл `.env` (в git не попадает):
 
 ```
 BOT_TOKEN=          # вставьте токен от @BotFather
 CRASH_SECRET=...    # уже сгенерирован
+PORT=5000           # порт сервера (по умолчанию 3000)
+APP_URL=            # публичный URL приложения (нужен для webhook)
 ```
 
-| Переменная | Где | Зачем |
-|---|---|---|
-| `BOT_TOKEN` | `.env` + Vercel Env | Бот, webhook, Stars-платежи |
-| `CRASH_SECRET` | `.env` + Vercel Env | Общий seed для Crash / PVP / Contests |
-| KV | Vercel Storage → KV | Общие ставки, лидерборд, PVP, конкурсы |
+| Переменная | Зачем |
+|---|---|
+| `BOT_TOKEN` | Бот, webhook, Stars-платежи |
+| `CRASH_SECRET` | Общий seed для Crash / PVP / Contests |
+| `APP_URL` | Публичный домен — используется при установке webhook |
 
 ### Как получить BOT_TOKEN
 1. Откройте [@BotFather](https://t.me/BotFather) в Telegram
 2. `/newbot` или выберите существующего бота → **API Token**
 3. Вставьте токен в `.env` в строку `BOT_TOKEN=...`
-4. На Vercel: **Settings → Environment Variables** → те же `BOT_TOKEN` и `CRASH_SECRET`
-5. После деплоя один раз откройте `https://ваш-домен/api/bot-setup`
+4. После запуска откройте `https://ваш-домен/api/bot-setup` — установит webhook на `/api/bot`
 
-Локально после правки `.env`:
 ```bash
 npm install
 npm start
@@ -33,9 +32,9 @@ npm start
 
 ## Игры и разделы
 
-- **Краш** — общий раунд (на Vercel — polling `/api/crash`, локально — WebSocket в `server.js`)
+- **Краш** — общий раунд через WebSocket (`server.js`)
 - **Мины**, **Кости**, **Плинко**, **Дорога подарков**
-- **Конкурсы** и **PVP** (нужна Vercel KV)
+- **Конкурсы** и **PVP** (нужен KV-хранилище: Upstash Redis или аналог)
 - **Кейсы / Апгрейд**, **Магазин**, **Лидеры**, **Профиль**
 - Пополнение и вывод через **Telegram Stars**
 
@@ -45,18 +44,17 @@ npm start
 /index.html       — лендинг
 /casino.html      — приложение (весь UI)
 /images/          — лого и иконки
-/server.js        — локальный сервер + WebSocket Crash
-/api/             — Vercel serverless:
-  crash.js        — детерминированный Crash + лента ставок (KV)
+/server.js        — HTTP-сервер + WebSocket Crash
+/api/
+  crash.js        — детерминированный Crash + лента ставок
   pvp.js          — PVP-джекпот
   contests.js     — розыгрыши билетов
   payment.js      — баланс / Stars
   telegram-stars.js, bot.js, bot-setup.js — бот и платежи
 /package.json
-/vercel.json
 ```
 
-## Локальный запуск
+## Запуск
 
 ```bash
 npm install
@@ -66,19 +64,7 @@ npm start
 
 Раздаёт `index.html`, `casino.html`, `images/`. WebSocket Crash работает в одном процессе.
 
-## Деплой на Vercel
-
-1. Залить проект в Vercel (Root = папка с `vercel.json`).
-2. Environment variables:
-   - `BOT_TOKEN` — токен бота
-   - `CRASH_SECRET` — секрет для детерминированных раундов
-   - KV: подключить **Storage → KV** (подставятся `KV_REST_API_URL` / `KV_REST_API_TOKEN`)
-3. Один раз открыть `/api/bot-setup` — установит webhook на `/api/bot`.
-4. В BotFather указать Web App URL на ваш домен.
-
-Без KV Crash/игры работают, но общие ставки, PVP и конкурсы между игроками недоступны.
-
-### nginx (если self-host за прокси)
+### nginx (self-host за прокси)
 
 ```nginx
 location / {
@@ -92,6 +78,6 @@ location / {
 
 ## Важно
 
-- Балансы в демо могут жить в KV / на клиенте — смотрите `api/payment.js`.
+- Балансы в демо живут на клиенте — смотрите `api/payment.js`.
 - Состояние WebSocket-комнаты в `server.js` — в памяти процесса (сброс при рестарте).
-- Для продакшена с несколькими инстансами используйте Vercel + KV.
+- Для продакшена с несколькими инстансами нужен внешний KV (Upstash Redis).

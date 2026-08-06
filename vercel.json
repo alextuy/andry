@@ -1,5 +1,0 @@
-{
-  "cleanUrls": false,
-  "trailingSlash": false,
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/$1" }]
-}

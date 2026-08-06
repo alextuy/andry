@@ -1,23 +1,14 @@
 /**
  * ANDRUSHO — /api/crash
  * -------------------------------------------------------------
- * Replaces the old WebSocket server for deployments where only Vercel
- * (serverless) is available. Vercel functions can't hold a persistent
- * connection or long-lived in-memory timer, so instead of "the server
- * runs a round loop and pushes updates", every request independently
- * COMPUTES what round is happening right now from wall-clock time alone.
+ * HTTP-эндпоинт /api/crash для polling-клиентов.
+ * Каждый запрос независимо вычисляет текущую фазу раунда из системного
+ * времени и секретного seed — все клиенты получают одинаковый ответ
+ * в одну и ту же секунду без общего состояния на сервере.
  *
- * Round phase/multiplier/crash-point are a pure function of Date.now() +
- * a secret seed — every client polling this endpoint gets the exact same
- * answer at the same moment, with zero shared server state required.
- * That's what makes Crash actually work with no WebSocket and no database.
- *
- * The one thing that genuinely needs shared state is the live feed of
- * *other real players'* bets and the leaderboard. For that, this function
- * optionally uses Vercel KV (Settings → Storage → KV in your Vercel
- * project — it auto-injects KV_REST_API_URL / KV_REST_API_TOKEN, nothing
- * else to configure). Without KV attached, everything still works —
- * you just won't see other players' bets, only your own.
+ * Лента ставок реальных игроков и таблица лидеров требуют KV-хранилища
+ * (Upstash Redis — переменные KV_REST_API_URL / KV_REST_API_TOKEN).
+ * Без KV всё работает, но ставки других игроков не видны.
  */
 
 try { require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') }); } catch (e) {}
@@ -87,7 +78,7 @@ function getRoundState(now) {
   return { phase, waitLeft, multiplier, roundKey, crashPoint, history };
 }
 
-/* ===================== Optional Vercel KV (REST) ===================== */
+/* ===================== KV-хранилище (REST, опционально) ===================== */
 const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const kvEnabled = !!(KV_URL && KV_TOKEN);

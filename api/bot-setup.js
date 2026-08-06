@@ -4,7 +4,7 @@
  * Запускается один раз вручную через браузер.
  * Устанавливает webhook для бота, чтобы он получал обновления.
  *
- * Откройте в браузере: https://ваш-домен.vercel.app/api/bot-setup
+ * Откройте в браузере: https://ваш-домен/api/bot-setup
  */
 
 try { require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') }); } catch (e) {}
@@ -26,8 +26,8 @@ module.exports = async (req, res) => {
     });
   }
 
-  const vercelUrl = process.env.VERCEL_URL || req.headers.host;
-  const webhookUrl = `https://${vercelUrl}/api/bot`;
+  const appUrl = process.env.APP_URL || req.headers.host;
+  const webhookUrl = `https://${appUrl}/api/bot`;
 
   try {
     // Проверяем бота
