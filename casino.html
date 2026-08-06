@@ -5525,6 +5525,8 @@
         return `<svg viewBox="0 0 24 24" fill="currentColor" style="color:var(--gem-2)"><path d="M12 2l9 6-3.5 12h-11L3 8z"/></svg>`;
       }
 
+      let _activeTab = 'home'; // track which tab is visible to pause idle render loops
+
       const state = {
         balances: { stars: 0 },
         history: [],
@@ -5721,6 +5723,7 @@
 
       const MAIN_TABS = ["shop", "cases", "home", "leaders", "profile"];
       function goto(tab) {
+        _activeTab = tab;
         document
           .querySelectorAll(".view")
           .forEach((v) => v.classList.remove("active"));
@@ -5746,7 +5749,14 @@
         if (tab === "cases") renderCasesGrid();
         if (tab === "upgrade") renderUpgradePicker();
         if (tab === "plinko") setTimeout(sizePlinkoCanvas, 30);
-        if (tab === "crash") setTimeout(resizeCanvas, 30);
+        if (tab === "crash") {
+          setTimeout(resizeCanvas, 30);
+          // Обновляем UI сразу при переключении на краш-вкладку
+          updateCrashReadout();
+          renderFeed();
+          updateCrashButton();
+          renderLeaders();
+        }
         window.scrollTo(0, 0);
       }
 
@@ -6042,6 +6052,9 @@
 
       function crashRenderLoop() {
         requestAnimationFrame(crashRenderLoop);
+
+        // Пропускаем рендер если краш-вкладка неактивна или приложение в фоне
+        if (_activeTab !== 'crash' || document.hidden) return;
 
         // Обновляем только мультипликатор (60fps); всё остальное — по поллингу
         updateMultDisplay();
@@ -6626,17 +6639,22 @@
           lastPhase = msg.phase;
 
           LEADERS = msg.leaderboard || [];
-          renderLeaders();
-          updateCrashReadout();
-          renderFeed();
-          updateCrashButton();
+          // Обновляем DOM только когда краш-вкладка открыта
+          if (_activeTab === 'crash') {
+            renderLeaders();
+            updateCrashReadout();
+            renderFeed();
+            updateCrashButton();
+          }
         } catch (e) {
           pollFailStreak++;
           if (pollFailStreak >= 2) {
             setConnUI("off");
             state.crash.phase = "connecting";
-            updateCrashReadout();
-            updateCrashButton();
+            if (_activeTab === 'crash') {
+              updateCrashReadout();
+              updateCrashButton();
+            }
           }
         } finally {
           clearTimeout(pollTimer);
