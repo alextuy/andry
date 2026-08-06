@@ -6243,15 +6243,14 @@
           if (!goFlashActive && _lastMultClass !== "crash-mult up") {
             _elMult.className = _lastMultClass = "crash-mult up";
           }
-          _setStatus("полёт...", false);
+          // Статус скрыт во время полёта — текст перекрывал ракету
+          _setStatus("", false);
 
         } else if (c.phase === "crashed") {
           lastCountdownNum = null;
           _setMult(fmt2(c.crashPoint) + "x", "crash-mult boom");
-          _setStatus(
-            `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg> крах на ${fmt2(c.crashPoint)}x`,
-            true
-          );
+          // Статус скрыт при крахе — число на экране говорит само за себя
+          _setStatus("", false);
         }
       }
 
